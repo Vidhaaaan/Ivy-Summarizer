@@ -1,0 +1,731 @@
+
+{% extends 'text_summarizer/main.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+/* ===== LIQUID GLASS DESIGN SYSTEM ===== */
+
+:root {
+    --ice: #b9d9f5;
+    --silver: #e3eaf2;
+    --muted: #b1bdca;
+    --glass-bg: rgba(105, 135, 165, 0.13);
+    --glass-border: rgba(220, 238, 255, 0.24);
+    --blue-glow: rgba(120, 185, 240, 0.22);
+}
+
+.workspace {
+    width: min(1100px, 92%);
+    margin: 35px auto 80px;
+}
+
+.hero {
+    max-width: 760px;
+    margin-bottom: 38px;
+    animation: riseIn 0.8s ease both;
+}
+
+.eyebrow {
+    color: #c4d8eb;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    margin-bottom: 16px;
+}
+
+.hero h1 {
+    color: #f5f8fc;
+    font-size: clamp(38px, 5vw, 64px);
+    font-weight: 800;
+    letter-spacing: -2.5px;
+    line-height: 1.08;
+    margin-bottom: 18px;
+}
+
+.hero h1 span {
+    background: linear-gradient(100deg, #e7f3ff, #7eb9ed, #dcecff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: #bdc9d7;
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 650px;
+}
+
+/* ===== GLASS CARD ===== */
+
+.glass-card {
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
+    margin-bottom: 28px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(190, 220, 250, 0.16),
+            rgba(80, 115, 150, 0.07) 48%,
+            rgba(180, 215, 245, 0.10)
+        );
+
+    border: 1px solid var(--glass-border);
+    border-radius: 26px;
+
+    backdrop-filter: blur(16px) saturate(155%);
+    -webkit-backdrop-filter: blur(16px) saturate(155%);
+
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.20),
+        inset 0 1px 1px rgba(255, 255, 255, 0.20),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.07);
+
+    animation: riseIn 0.9s ease both;
+}
+
+.glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+
+    background: linear-gradient(
+        125deg,
+        rgba(255,255,255,0.10),
+        transparent 28%,
+        transparent 72%,
+        rgba(180,220,255,0.07)
+    );
+}
+
+.glass-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.section-heading {
+    color: #f3f7fc;
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.section-subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 25px;
+}
+
+/* ===== INPUT MODE SELECTOR ===== */
+
+.mode-selector {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    margin-bottom: 25px;
+
+    background: rgba(10, 25, 42, 0.24);
+    border: 1px solid rgba(220, 238, 255, 0.13);
+    border-radius: 16px;
+}
+
+.mode-button {
+    flex: 1;
+    padding: 13px 12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+
+    color: #c2d0df;
+    background: transparent;
+
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.mode-button.active {
+    color: #102235;
+    background: linear-gradient(135deg, #e4f2ff, #8bbce7);
+
+    box-shadow:
+        0 4px 18px rgba(120, 185, 240, 0.22),
+        inset 0 1px 1px rgba(255,255,255,0.8);
+}
+
+/* ===== FORM FIELDS ===== */
+
+.input-group-block {
+    margin-bottom: 23px;
+}
+
+.field-label {
+    display: block;
+    color: #e0eaf5;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.ivy-input,
+.ivy-textarea {
+    display: block;
+    width: 100%;
+
+    color: #f5f9ff !important;
+    background: rgba(225, 240, 255, 0.075) !important;
+
+    border: 1px solid rgba(225, 240, 255, 0.20) !important;
+    border-radius: 15px !important;
+
+    padding: 15px 17px !important;
+    outline: none;
+    font-size: 13px;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.06);
+
+    transition: border-color 0.25s ease,
+                background 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.ivy-input {
+    height: 53px;
+}
+
+.ivy-textarea {
+    min-height: 190px;
+    resize: vertical;
+    line-height: 1.8;
+}
+
+.ivy-input:focus,
+.ivy-textarea:focus {
+    background: rgba(225, 240, 255, 0.12) !important;
+    border-color: rgba(170, 215, 255, 0.65) !important;
+
+    box-shadow:
+        0 0 22px rgba(120, 185, 240, 0.13),
+        inset 0 1px 2px rgba(255,255,255,0.08) !important;
+}
+
+.ivy-input::placeholder,
+.ivy-textarea::placeholder {
+    color: #aab9c9;
+}
+
+.input-hint {
+    color: #aab8c7;
+    font-size: 11px;
+    margin-top: 9px;
+}
+
+/* ===== SENTENCE CONTROL ===== */
+
+.sentence-control {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-width: 175px;
+    gap: 18px;
+    padding: 8px 12px;
+
+    background: rgba(220, 240, 255, 0.10);
+    border: 1px solid rgba(220, 240, 255, 0.18);
+    border-radius: 40px;
+}
+
+.sentence-control button {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+
+    color: #e9f4ff;
+    background: rgba(255,255,255,0.10);
+    font-size: 19px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.sentence-control button:hover {
+    background: rgba(255,255,255,0.23);
+}
+
+.sentence-control input {
+    width: 35px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* ===== GENERATE BUTTON ===== */
+
+.ivy-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 57px;
+    margin-top: 27px;
+
+    color: #102235;
+    background: linear-gradient(110deg, #eff8ff, #a8d1f3, #dceeff);
+
+    border: 1px solid rgba(255,255,255,0.65);
+    border-radius: 16px;
+
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+
+    box-shadow:
+        0 8px 28px rgba(115, 180, 235, 0.20),
+        inset 0 1px 2px rgba(255,255,255,0.9);
+
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ivy-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 35px rgba(115, 180, 235, 0.32);
+}
+
+.ivy-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+/* ===== RESULTS ===== */
+
+.result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.result-meta {
+    color: #b8c9d9;
+    font-size: 11px;
+}
+
+.summary-content {
+    color: #e9f2fc;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.summary-item {
+    padding: 15px;
+    margin-bottom: 12px;
+
+    background: rgba(215, 235, 255, 0.075);
+    border: 1px solid rgba(225, 240, 255, 0.15);
+    border-radius: 13px;
+
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.summary-number {
+    color: #c5e2fa;
+    font-weight: 700;
+    margin-right: 8px;
+}
+
+.original-content {
+    color: #c3d0dd;
+    font-size: 12px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.copy-button {
+    padding: 9px 14px;
+    color: #eaf5ff;
+    background: rgba(220, 240, 255, 0.10);
+    border: 1px solid rgba(220, 240, 255, 0.22);
+    border-radius: 10px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.copy-button:hover {
+    background: rgba(220, 240, 255, 0.19);
+}
+
+.result-divider {
+    border: 0;
+    border-top: 1px solid rgba(220, 240, 255, 0.16);
+    margin: 27px 0;
+}
+
+.back-button {
+    display: inline-block;
+    color: #d3e7f8;
+    font-size: 12px;
+    text-decoration: none;
+    margin-bottom: 18px;
+}
+
+.back-button:hover {
+    color: white;
+    text-decoration: none;
+}
+
+.ivy-alert {
+    padding: 13px 15px;
+    margin-bottom: 17px;
+    color: #f4e7e7;
+    background: rgba(160, 70, 80, 0.20);
+    border: 1px solid rgba(255, 180, 190, 0.25);
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+/* ===== ANIMATIONS ===== */
+
+@keyframes riseIn {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ===== MOBILE ===== */
+
+@media(max-width: 650px) {
+    .workspace {
+        width: 92%;
+        margin-top: 24px;
+        margin-bottom: 50px;
+    }
+
+    .hero {
+        margin-bottom: 27px;
+    }
+
+    .hero h1 {
+        font-size: 42px;
+        letter-spacing: -1.8px;
+    }
+
+    .hero p {
+        font-size: 13px;
+    }
+
+    .glass-card {
+        padding: 20px 16px;
+        border-radius: 22px;
+    }
+
+    .section-heading {
+        font-size: 19px;
+    }
+
+    .ivy-textarea {
+        min-height: 165px;
+    }
+
+    .mode-button {
+        font-size: 12px;
+        padding: 12px 7px;
+    }
+}
+</style>
+
+
+<div class="workspace">
+
+    {% if summarize_div %}
+
+    <section class="hero">
+        <div class="eyebrow">YOUR PERSONAL AI WORKSPACE</div>
+
+        <h1>Words into <span>essence.</span></h1>
+
+        <p>
+            Transform lengthy articles and documents into concise,
+            meaningful summaries. Paste your text or enter a URL to begin.
+        </p>
+        
+    </section>
+
+    <section class="glass-card">
+
+        <h2 class="section-heading">Create a summary</h2>
+        <p class="section-subtitle">
+            Choose your input method to get started.
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="ivy-alert">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% if url_error %}
+            <div class="ivy-alert">Please enter a valid URL.</div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'index' %}" id="summaryForm">
+            {% csrf_token %}
+
+            <div class="mode-selector">
+                <button type="button" class="mode-button active" id="urlMode">
+                    <i class="fa fa-link"></i> Article URL
+                </button>
+
+                <button type="button" class="mode-button" id="textMode">
+                    <i class="fa fa-file-text-o"></i> Paste Text
+                </button>
+            </div>
+
+            <div class="input-group-block" id="urlPanel">
+                <label class="field-label" for="url_link">
+                    Article URL
+                </label>
+
+                <input
+                    type="text"
+                    class="ivy-input"
+                    id="url_link"
+                    name="url_link"
+                    placeholder="https://example.com/article"
+                >
+
+                <div class="input-hint">
+                    Enter a webpage URL containing the article.
+                </div>
+            </div>
+
+            <div class="input-group-block" id="textPanel" style="display:none;">
+                <label class="field-label" for="textarea">
+                    Your content
+                </label>
+
+                <textarea
+                    class="ivy-textarea"
+                    id="textarea"
+                    name="textarea"
+                    placeholder="Paste your content here..."
+            
+                ></textarea>
+
+                <div class="input-hint">
+                    Paste the text you want to summarize.
+                </div>
+            </div>
+
+            <div class="input-group-block">
+                <label class="field-label" for="num_lines">
+                    Number of summary sentences
+                </label>
+
+                <div class="sentence-control">
+                    <button type="button" id="decreaseLines">−</button>
+
+                    <input
+                        type="number"
+                        id="num_lines"
+                        name="num_lines"
+                        value="5"
+                        min="1"
+                        max="50"
+                    >
+
+                    <button type="button" id="increaseLines">+</button>
+                </div>
+            </div>
+
+            <button type="submit" name="summarize" class="ivy-button" id="summarizeButton">
+                <i class="fa fa-magic"></i>
+                Generate Summary
+                <i class="fa fa-arrow-right"></i>
+            </button>
+
+        </form>
+    </section>
+
+    {% endif %}
+
+
+    {% if flag %}
+
+    <a href="{% url 'index' %}" class="back-button">
+        <i class="fa fa-arrow-left"></i>
+        Create another summary
+    </a>
+
+    <section class="glass-card">
+
+        <div class="result-header">
+            <div>
+                <h2 class="section-heading">Your summary</h2>
+                <div class="result-meta">
+                    Generated in {{ time_taken }} seconds
+                </div>
+            </div>
+
+            <button type="button" class="copy-button" id="copySummary">
+                <i class="fa fa-copy"></i> Copy summary
+            </button>
+        </div>
+
+        <div class="summary-content" id="summaryText">
+            {% for sentence in summary %}
+                <div class="summary-item">
+                    <span class="summary-number">{{ forloop.counter }}.</span>
+                    {{ sentence }}
+                </div>
+            {% empty %}
+                <p>No summary could be generated.</p>
+            {% endfor %}
+        </div>
+
+        <hr class="result-divider">
+
+        <h3 class="section-heading">Original content</h3>
+
+        <p class="section-subtitle">
+            The source text used to generate this summary.
+        </p>
+
+        <div class="original-content">{{ content }}</div>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Input mode selector
+    const urlMode = document.getElementById("urlMode");
+    const textMode = document.getElementById("textMode");
+
+    const urlPanel = document.getElementById("urlPanel");
+    const textPanel = document.getElementById("textPanel");
+
+    const urlInput = document.getElementById("url_link");
+    const textInput = document.getElementById("textarea");
+
+    function setMode(mode) {
+        if (!urlMode || !textMode) return;
+
+        const useUrl = mode === "url";
+
+        urlMode.classList.toggle("active", useUrl);
+        textMode.classList.toggle("active", !useUrl);
+
+        urlPanel.style.display = useUrl ? "block" : "none";
+        textPanel.style.display = useUrl ? "none" : "block";
+
+
+        if (useUrl) {
+            textInput.value = "";
+        } else {
+            urlInput.value = "";
+        }
+    }
+
+    if (urlMode && textMode) {
+        urlMode.addEventListener("click", () => setMode("url"));
+        textMode.addEventListener("click", () => setMode("text"));
+    }
+
+    // Sentence count controls
+    const lineInput = document.getElementById("num_lines");
+
+    const decrease = document.getElementById("decreaseLines");
+    const increase = document.getElementById("increaseLines");
+
+    if (lineInput && decrease && increase) {
+        decrease.addEventListener("click", function () {
+            lineInput.value = Math.max(1, Number(lineInput.value || 5) - 1);
+        });
+
+        increase.addEventListener("click", function () {
+            lineInput.value = Math.min(50, Number(lineInput.value || 5) + 1);
+        });
+    }
+
+    // Form validation and loading state
+    const form = document.getElementById("summaryForm");
+
+    if (form) {
+        form.addEventListener("submit", function (event) {
+
+            const url = urlInput.value.trim();
+            const text = textInput.value.trim();
+
+            if (!url && !text) {
+                event.preventDefault();
+                alert("Please enter a URL or some text.");
+                return;
+            }
+
+            const button = document.getElementById("summarizeButton");
+
+            button.disabled = true;
+            button.innerHTML =
+                '<i class="fa fa-spinner fa-spin"></i> Generating Summary...';
+        });
+    }
+
+    // Copy summary
+    const copyButton = document.getElementById("copySummary");
+
+    if (copyButton) {
+        copyButton.addEventListener("click", async function () {
+            const summary = document.getElementById("summaryText").innerText;
+
+            try {
+                await navigator.clipboard.writeText(summary);
+                copyButton.innerHTML = '<i class="fa fa-check"></i> Copied!';
+            } catch (error) {
+                copyButton.innerHTML = 'Copy unavailable';
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}
